@@ -1,0 +1,47 @@
+{
+	"context7": {
+		"type": "http",
+		"url": "https://mcp.context7.com/mcp"
+	},
+	"sequential-thinking": {
+		"type": "stdio",
+		"command": "npx",
+		"args": [
+			"-y",
+			"@modelcontextprotocol/server-sequential-thinking"
+		],
+		"env": {}
+	},
+	"supabase": {
+		"type": "http",
+		"url": "https://mcp.supabase.com/mcp"
+	},
+	"figma-desktop": {
+		"type": "http",
+		"url": "http://127.0.0.1:3845/mcp"
+	},
+	"playwright": {
+		"type": "stdio",
+		"command": "npx",
+		"args": [
+			"-y",
+			"@playwright/mcp@latest"
+		],
+		"env": {}
+	},
+	"playwright-ios": {
+		"type": "stdio",
+		"command": "npx",
+		"args": [
+			"-y",
+			"@playwright/mcp@0.0.86",
+			"--browser",
+			"webkit",
+			"--device",
+			"iPhone 15",
+			"--isolated",
+			"--headless"
+		],
+		"env": {}
+	}
+}

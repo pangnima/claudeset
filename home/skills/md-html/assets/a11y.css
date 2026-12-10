@@ -1,0 +1,784 @@
+/* 접근성 감사 리포트 꾸밈 — profile-a11y.mjs가 단 class만 씁니다.
+   심각도는 색과 함께 늘 글자(치명적·심각·보통·경미)로도 보입니다.
+   색은 심각도에만 씁니다 — 치명적·심각은 진하게, 보통·경미는 약하게 해 위험한 것이 먼저 보이게 합니다. */
+:root {
+	--critical: #b91c1c;
+	--critical-bg: #fef2f2;
+	--critical-line: #e5e7eb;
+	--serious: #b91c1c;
+	--serious-bg: #fef2f2;
+	--serious-line: #e5e7eb;
+	--moderate: #9a5b00;
+	--moderate-bg: #fffbeb;
+	--moderate-line: #e5e7eb;
+	--minor: #595959;
+	--minor-bg: #f8f9fa;
+	--minor-line: #e5e7eb;
+	--review: #003d99;
+	--review-bg: #ebf3ff;
+	--review-line: #e5e7eb;
+	--pass: #006644;
+	--pass-bg: #ecfdf5;
+	--pass-line: #e5e7eb;
+	--removed-bg: #fef2f2;
+	--removed-line: #e5e7eb;
+	--added-bg: #ecfdf5;
+	--added-line: #e5e7eb;
+}
+
+.paren,
+.meta__sep {
+	display: none;
+}
+
+/* ── 표지 ─────────────────────────────────────────── */
+.report__title {
+	max-width: none;
+	margin-bottom: 1.75rem;
+	font-size: 2.375rem;
+}
+
+.meta {
+	max-width: var(--wide);
+	margin-bottom: 3rem;
+	padding: 0.25rem 1.25rem;
+	background: var(--tint);
+	color: var(--ink);
+}
+
+.meta > p {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	max-width: none;
+	margin: 0;
+	font-size: 0.875rem;
+	line-height: 1.65;
+}
+
+.meta__item {
+	display: contents;
+}
+
+.meta__label,
+.meta__value {
+	padding: 0.625rem 0;
+	border-bottom: 1px solid var(--line);
+}
+
+.meta__item:last-child > * {
+	border-bottom: 0;
+}
+
+.meta__label {
+	padding-right: 1.5rem;
+	color: var(--muted);
+	font-weight: 600;
+}
+
+.meta__value {
+	overflow-wrap: anywhere;
+}
+
+/* ── 배지 ─────────────────────────────────────────── */
+.badge {
+	display: inline-block;
+	padding: 0.05rem 0.5rem;
+	border: 1px solid var(--line-strong);
+	border-radius: 5px;
+	background: var(--surface);
+	color: var(--ink-soft);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.55;
+	white-space: nowrap;
+}
+
+/* 치명적만 채운 배지 — 가장 먼저 보여야 한다 */
+.badge--critical {
+	border-color: var(--critical);
+	background: var(--critical);
+	color: #fff;
+}
+
+.badge--serious {
+	border-color: var(--serious-line);
+	background: var(--serious-bg);
+	color: var(--serious);
+}
+
+.badge--moderate {
+	border-color: var(--moderate-line);
+	background: var(--moderate-bg);
+	color: var(--moderate);
+}
+
+.badge--minor {
+	border-color: var(--minor-line);
+	background: var(--minor-bg);
+	color: var(--minor);
+}
+
+.badge--review {
+	border-color: var(--review-line);
+	background: var(--review-bg);
+	color: var(--review);
+}
+
+.badge--st-pass {
+	border-color: var(--pass-line);
+	background: var(--pass-bg);
+	color: var(--pass);
+}
+
+.badge--st-fail {
+	border-color: var(--critical-line);
+	background: var(--critical-bg);
+	color: var(--critical);
+}
+
+.badge--st-pending {
+	border-style: dashed;
+	background: none;
+	color: var(--muted);
+	font-weight: 500;
+}
+
+.ref {
+	font: 600 0.875em/1.5 var(--mono);
+	white-space: nowrap;
+}
+
+/* ── 1절 요약 ─────────────────────────────────────── */
+/* 심각도·원칙 표: 행 하나가 칸 하나인 띠로 그린다(표 역할은 role 속성이 지킨다) */
+.sum--severity,
+.sum--principle {
+	display: block;
+}
+
+.sum--severity thead,
+.sum--principle thead {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.sum--severity tbody,
+.sum--principle tbody {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+}
+
+.sum--severity tr,
+.sum--principle tr {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	padding: 0.875rem 1.125rem 1rem;
+	border-left: 1px solid var(--line);
+}
+
+.sum--severity tr:first-child,
+.sum--principle tr:first-child {
+	border-left: 0;
+}
+
+.sum--severity tbody > tr > *,
+.sum--principle tbody > tr > * {
+	padding: 0;
+	border: 0;
+	text-align: left;
+}
+
+.sum--severity tbody th,
+.sum--principle tbody th {
+	color: var(--ink-soft);
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.sum--severity tbody td,
+.sum--principle tbody td {
+	font-size: 1.75rem;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+}
+
+.sum--principle tbody td {
+	font-size: 1.25rem;
+}
+
+.sum--principle tr {
+	background: var(--tint);
+}
+
+.sum__row--critical {
+	background: var(--critical-bg);
+}
+
+.sum__row--critical > * {
+	color: var(--critical);
+}
+
+.sum__row--serious {
+	background: var(--serious-bg);
+}
+
+.sum__row--serious > * {
+	color: var(--serious);
+}
+
+.sum__row--moderate {
+	background: var(--moderate-bg);
+}
+
+.sum__row--moderate > * {
+	color: var(--moderate);
+}
+
+.sum__row--minor {
+	background: var(--minor-bg);
+}
+
+.sum__row--minor > * {
+	color: var(--minor);
+}
+
+.sum__row--review {
+	background: var(--review-bg);
+}
+
+.sum__row--review > * {
+	color: var(--review);
+}
+
+/* 건수가 0이면 색을 빼 눈에 덜 띄게 */
+.sum--severity tr:has(> .is-zero) {
+	background: var(--tint);
+}
+
+.sum--severity tr:has(> .is-zero) > * {
+	color: var(--muted);
+}
+
+/* 집계 표의 숫자 칸 */
+.sum .cell {
+	width: 5.5rem;
+	font-weight: 700;
+	text-align: right;
+}
+
+.sum thead th:not(:first-child) {
+	text-align: right;
+}
+
+.sum--diff thead th:not(:first-child) {
+	text-align: left;
+}
+
+.sum .is-zero {
+	color: var(--muted);
+	font-weight: 400;
+}
+
+.sum .cell--sev-critical:not(.is-zero),
+.sum .cell--st-fail:not(.is-zero) {
+	color: var(--critical);
+}
+
+.sum .cell--sev-serious:not(.is-zero) {
+	color: var(--serious);
+}
+
+.sum .cell--sev-moderate:not(.is-zero) {
+	color: var(--moderate);
+}
+
+.sum .cell--sev-minor:not(.is-zero) {
+	color: var(--minor);
+}
+
+.sum .cell--sev-review:not(.is-zero) {
+	color: var(--review);
+}
+
+.sum .cell--st-pass:not(.is-zero) {
+	color: var(--pass);
+}
+
+.sum--diff td:first-child {
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.lead > strong:first-child {
+	color: var(--ink);
+}
+
+.lead--verdict {
+	max-width: var(--wide);
+	margin: 2rem 0;
+	padding: 1.125rem 1.375rem;
+	border: 1px solid var(--line-strong);
+	border-radius: 8px;
+	background: var(--tint);
+	font-size: 1.0625rem;
+	line-height: 1.7;
+}
+
+/* ── 2절 우선순위 ─────────────────────────────────── */
+.prio {
+	max-width: var(--wide);
+	padding: 0;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--surface);
+	list-style: none;
+	counter-reset: prio;
+}
+
+.prio > li {
+	display: grid;
+	grid-template-columns: 1.75rem max-content minmax(0, 1fr) max-content;
+	gap: 0.125rem 0.75rem;
+	align-items: baseline;
+	margin: 0;
+	padding: 0.75rem 1.125rem;
+	border-bottom: 1px solid var(--line);
+	counter-increment: prio;
+}
+
+.prio > li:last-child {
+	border-bottom: 0;
+}
+
+.prio > li::before {
+	content: counter(prio);
+	color: var(--muted);
+	font-weight: 700;
+}
+
+.prio__name {
+	font-weight: 600;
+}
+
+.prio__tags {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: baseline;
+	justify-self: end;
+}
+
+.prio__effort {
+	color: var(--muted);
+	font-size: 0.8125rem;
+}
+
+.loc {
+	grid-column: 3 / -1;
+	color: var(--muted);
+	font: 0.8125rem/1.5 var(--mono);
+	overflow-wrap: anywhere;
+}
+
+/* ── 3절 항목 ─────────────────────────────────────── */
+.finding {
+	max-width: var(--wide);
+	margin: 0 0 1.75rem;
+	padding: 1.5rem 1.625rem 1.25rem;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--surface);
+}
+
+.finding__title {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 0.75rem;
+	align-items: baseline;
+	margin: 0 0 1.125rem;
+	font-size: 1.1875rem;
+}
+
+.finding__id {
+	color: var(--muted);
+	font: 600 0.8125rem/1.5 var(--mono);
+}
+
+.finding__name {
+	flex: 1 1 16rem;
+}
+
+.finding__sev {
+	font-size: 0.8125rem;
+}
+
+.finding .table-wrap {
+	margin-bottom: 1.25rem;
+	border: 0;
+	border-radius: 0;
+}
+
+.finding__meta th,
+.finding__meta td {
+	padding: 0.5rem 0;
+}
+
+.finding__meta thead {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.finding__meta tbody th {
+	width: 7.5rem;
+	padding-right: 1rem;
+	color: var(--muted);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.finding__meta tbody tr:first-child > * {
+	border-top: 1px solid var(--line);
+}
+
+.finding__meta tbody tr:last-child > * {
+	border-bottom: 1px solid var(--line);
+}
+
+/* 수정 전·후 */
+.fix {
+	display: grid;
+	gap: 0.875rem;
+	margin: 1.5rem 0;
+}
+
+.fix__pane {
+	min-width: 0;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.fix__label {
+	max-width: none;
+	margin: 0;
+	padding: 0.5rem 0.875rem;
+	border-bottom: 1px solid var(--line);
+	font-size: 0.875rem;
+}
+
+.fix__pane--before > .fix__label {
+	border-color: var(--removed-line);
+	background: var(--removed-bg);
+}
+
+.fix__pane--before > .fix__label > strong {
+	color: var(--critical);
+}
+
+.fix__pane--after > .fix__label {
+	border-color: var(--added-line);
+	background: var(--added-bg);
+}
+
+.fix__pane--after > .fix__label > strong {
+	color: var(--pass);
+}
+
+.fix__pane--before {
+	border-color: var(--critical-line);
+}
+
+.fix__pane--after {
+	border-color: var(--pass-line);
+}
+
+.fix .code {
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+}
+
+.fix .code + .code {
+	border-top: 1px solid var(--line);
+}
+
+.fix .code__lang {
+	display: none;
+}
+
+.code__line--changed {
+	position: relative;
+}
+
+.code__line--changed::before {
+	position: absolute;
+	left: 0.25em;
+	font-weight: 700;
+}
+
+.fix__pane--before .code__line--changed {
+	background: var(--removed-bg);
+}
+
+.fix__pane--before .code__line--changed::before {
+	content: '\2212';
+	color: var(--critical);
+}
+
+.fix__pane--after .code__line--changed {
+	background: var(--added-bg);
+}
+
+.fix__pane--after .code__line--changed::before {
+	content: '+';
+	color: var(--pass);
+}
+
+/* ── 4절 체크리스트 ───────────────────────────────── */
+.file__title {
+	margin: 2rem 0 0.5rem;
+	font: 600 0.9375rem/1.5 var(--mono);
+	overflow-wrap: anywhere;
+}
+
+/* ── 5·8절 표 ─────────────────────────────────────── */
+.cell-id {
+	font: 600 0.8125rem/1.6 var(--mono);
+	white-space: nowrap;
+}
+
+@media screen {
+	.review td:nth-child(3),
+	.review td:nth-child(5),
+	.sr-checks td:nth-child(n + 4) {
+		min-width: 13rem;
+	}
+}
+
+/* ── 접기 ─────────────────────────────────────────── */
+.fold {
+	max-width: var(--wide);
+	margin: 0 0 0.75rem;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--surface);
+}
+
+.fold__summary {
+	padding: 0.75rem 1.125rem;
+	border-radius: 8px;
+	color: var(--ink);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.fold__summary:hover {
+	background: var(--tint);
+}
+
+.fold__summary::marker {
+	color: var(--muted);
+}
+
+.fold__title {
+	display: inline;
+	margin: 0;
+	font-size: inherit;
+}
+
+.fold[open] > .fold__summary {
+	border-bottom: 1px solid var(--line);
+	border-radius: 8px 8px 0 0;
+}
+
+.fold > :not(summary) {
+	margin-left: 1.125rem;
+	margin-right: 1.125rem;
+}
+
+.fold > summary + * {
+	margin-top: 1rem;
+}
+
+.fold > ul,
+.fold > ol {
+	max-width: none;
+	padding-left: 1.25rem;
+	font-size: 0.875rem;
+}
+
+.fold--list > ul {
+	margin-left: 1.125rem;
+}
+
+.reading code {
+	background: none;
+	padding: 0;
+	font-weight: 600;
+}
+
+.reading {
+	color: var(--muted);
+}
+
+.reading code {
+	color: var(--ink);
+}
+
+/* ── 목차의 심각도 ────────────────────────────────── */
+.toc__sev {
+	flex: none;
+	font-size: 0.6875rem;
+	font-weight: 700;
+}
+
+.toc__sev--critical {
+	color: var(--critical);
+}
+
+.toc__sev--serious {
+	color: var(--serious);
+}
+
+.toc__sev--moderate {
+	color: var(--moderate);
+}
+
+.toc__link:hover .toc__text {
+	color: var(--ink);
+}
+
+.toc__sev--minor {
+	color: var(--minor);
+}
+
+@media screen and (max-width: 60rem) {
+	.report__title {
+		font-size: 1.75rem;
+	}
+
+	.meta > p {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.meta__label {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+
+	.meta__value {
+		padding-top: 0.125rem;
+	}
+
+	.sum--severity tbody,
+	.sum--principle tbody {
+		grid-auto-flow: row;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.sum--severity tr,
+	.sum--principle tr {
+		border-left: 0;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.sum--severity tr:last-child:nth-child(odd),
+	.sum--principle tr:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+
+	.prio > li {
+		grid-template-columns: 1.5rem minmax(0, 1fr);
+	}
+
+	.prio > li > * {
+		grid-column: 2;
+		justify-self: start;
+	}
+
+	.finding {
+		padding: 1.125rem 1rem 1rem;
+	}
+
+	.finding__meta tbody th {
+		width: 5.5rem;
+	}
+}
+
+@media print {
+	.meta,
+	.finding,
+	.fold,
+	.prio,
+	.lead--verdict {
+		max-width: none;
+	}
+
+	.fix__pane,
+	.prio > li,
+	.sum--severity,
+	.lead--verdict {
+		break-inside: avoid;
+	}
+
+	.finding {
+		padding: 1rem 1.125rem;
+	}
+
+	.fold__summary {
+		cursor: auto;
+	}
+
+	/* 9열 표(8.2 확인 항목)는 가로 방향 쪽에 */
+	.table-wrap:has(> .sr-checks) {
+		page: wide;
+	}
+
+	.sr-checks,
+	.review {
+		font-size: 7.5pt;
+	}
+
+	/* 열 너비를 고정하고 긴 경로는 어디서든 끊는다 — 쪽 밖으로 넘치지 않게 */
+	.sr-checks,
+	.review {
+		table-layout: fixed;
+	}
+
+	.sr-checks th,
+	.sr-checks td,
+	.review th,
+	.review td {
+		overflow-wrap: anywhere;
+	}
+
+	.sr-checks th:first-child,
+	.sr-checks th:nth-child(2) {
+		width: 6.5%;
+	}
+
+	.review th:first-child,
+	.review th:nth-child(2) {
+		width: 11%;
+	}
+
+	.sr-checks .cell-id,
+	.review .cell-id {
+		white-space: normal;
+	}
+
+	/* 접어 둔 내용도 인쇄에는 다 나오게 */
+	.fold::details-content {
+		display: block;
+		content-visibility: visible;
+	}
+}
